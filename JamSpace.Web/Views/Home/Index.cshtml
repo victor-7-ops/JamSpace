@@ -1,0 +1,142 @@
+@{
+    ViewData["Title"] = "Home — JamSpace";
+}
+
+<!-- ===== HERO ===== -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="hero-badge">
+                    <span class="dot"></span>
+                    STUDIOS OPEN NOW
+                </div>
+                <h1 class="hero-title">
+                    Your Next <span class="gradient-text">Jam Session</span> Starts Here.
+                </h1>
+                <p class="hero-subtitle">
+                    Premium rehearsal rooms equipped with world-class gear. Book in seconds, play for hours. No double bookings — ever.
+                </p>
+                <div class="hero-actions">
+                    <a asp-controller="Booking" asp-action="Index" class="btn-primary-glow">
+                        <i class="bi bi-calendar-plus"></i> Book a Session
+                    </a>
+                    <a href="#features" class="btn-outline-glass">
+                        <i class="bi bi-arrow-down-circle"></i> Explore Studios
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-block">
+                <div class="hero-stats-panel">
+                    <div class="status-badge mb-4">
+                        <span class="blink"></span>
+                        System Online — Real-time Availability
+                    </div>
+                    <div class="row g-0 text-center">
+                        <div class="col-4 stat-item border-end" style="border-color:var(--border)!important;">
+                            <div class="stat-number">5+</div>
+                            <div class="stat-label">Studio Rooms</div>
+                        </div>
+                        <div class="col-4 stat-item border-end" style="border-color:var(--border)!important;">
+                            <div class="stat-number">24/7</div>
+                            <div class="stat-label">Booking</div>
+                        </div>
+                        <div class="col-4 stat-item">
+                            <div class="stat-number">0</div>
+                            <div class="stat-label">Conflicts</div>
+                        </div>
+                    </div>
+                    <hr style="border-color:var(--border);margin:24px 0;" />
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width:44px;height:44px;border-radius:12px;background:rgba(124,77,255,0.2);display:flex;align-items:center;justify-content:center;font-size:1.3rem;">
+                            🎸
+                        </div>
+                        <div>
+                            <div style="font-weight:800;font-size:0.95rem;">Professional Gear Included</div>
+                            <div style="font-size:0.8rem;color:var(--text-muted);">Marshall · Fender · Tama · Shure</div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 mt-3">
+                        <div style="width:44px;height:44px;border-radius:12px;background:rgba(0,230,118,0.12);display:flex;align-items:center;justify-content:center;font-size:1.3rem;">
+                            ✓
+                        </div>
+                        <div>
+                            <div style="font-weight:800;font-size:0.95rem;">Smart Conflict Detection</div>
+                            <div style="font-size:0.8rem;color:var(--text-muted);">No overlapping bookings, guaranteed</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FEATURES ===== -->
+<section id="features" class="section-padding">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-label">Why Choose Us</div>
+            <h2 class="section-title">Everything You Need to <span class="gradient-text">Perform</span></h2>
+            <p style="color:var(--text-muted);max-width:500px;margin:0 auto;">Built for bands, musicians, and producers who demand the best without the hassle.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-speaker"></i></div>
+                    <h4>Pro Gear Add-ons</h4>
+                    <p>Choose from premium amplifiers, drum kits, PA systems, and microphones — billed by the hour alongside your room.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-lightning-charge"></i></div>
+                    <h4>Instant Booking</h4>
+                    <p>Reserve your studio in under 60 seconds. Our real-time engine checks availability and confirms instantly.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+                    <h4>Zero-Conflict Guarantee</h4>
+                    <p>Our smart conflict-detection engine ensures no two bands ever share the same room or gear at the same time.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-currency-exchange"></i></div>
+                    <h4>Transparent Pricing</h4>
+                    <p>See your total cost before you confirm. Room rate + equipment add-ons — no hidden fees, ever.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-clock"></i></div>
+                    <h4>Flexible Hours</h4>
+                    <p>Book any time slot from midnight to midnight. Early mornings, late nights — we're always open.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-people"></i></div>
+                    <h4>Multiple Room Sizes</h4>
+                    <p>From solo practice rooms to full-band rehearsal spaces. There's a perfect room for every lineup size.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== CTA BANNER ===== -->
+<section style="padding:80px 0;">
+    <div class="container">
+        <div class="hero-stats-panel text-center" style="max-width:700px;margin:0 auto;padding:56px;">
+            <div class="stat-number mb-3" style="font-size:3rem;">Ready to Jam?</div>
+            <p style="color:var(--text-muted);font-size:1.05rem;margin-bottom:32px;">
+                Your next session is one click away. No account needed — just pick a room, choose your time, and you're set.
+            </p>
+            <a asp-controller="Booking" asp-action="Index" class="btn-primary-glow" style="font-size:1.05rem;padding:18px 48px;">
+                <i class="bi bi-calendar-plus me-2"></i> Book My Session Now
+            </a>
+        </div>
+    </div>
+</section>

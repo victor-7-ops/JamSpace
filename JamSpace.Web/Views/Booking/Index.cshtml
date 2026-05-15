@@ -1,0 +1,232 @@
+@model JamSpace.Web.Models.BookingViewModel
+@{
+    ViewData["Title"] = "Book a Session – JamSpace";
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <div class="hero-badge" style="margin:0 auto 16px;display:table;">
+            <span class="dot"></span> REAL-TIME BOOKING
+        </div>
+        <h1>Reserve Your <span class="gradient-text">Studio</span></h1>
+        <p style="color:var(--text-muted);margin-top:12px;font-size:1.05rem;">Fill in the details below. Your total is calculated live.</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+
+    <!-- Alerts -->
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger mb-4">
+            <i class="bi bi-exclamation-octagon-fill me-2"></i>
+            <strong>Booking Conflict!</strong> @ViewBag.ErrorMessage
+        </div>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success mb-4">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <strong>Booked!</strong> @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <div class="row g-4 align-items-start">
+
+        <!-- LEFT: Booking Form -->
+        <div class="col-lg-8">
+            <form asp-action="Create" method="post" id="bookingForm">
+                <!-- Room & Time Card -->
+                <div class="booking-card mb-4">
+                    <h5 style="font-weight:800;margin-bottom:24px;font-size:1rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);">
+                        <i class="bi bi-door-open me-2" style="color:var(--primary);"></i> Choose Your Studio
+                    </h5>
+                    <div class="mb-3">
+                        <label asp-for="SelectedRoomId" class="form-label">Studio Room</label>
+                        <select asp-for="SelectedRoomId" class="form-select"
+                                asp-items="@(new SelectList(Model.AvailableRooms, "RoomId", "RoomName"))"
+                                id="roomSelect" onchange="updateEstimate()">
+                            <option value="">— Select a Room —</option>
+                        </select>
+                        <span asp-validation-for="SelectedRoomId" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label asp-for="BookingDate" class="form-label">Date</label>
+                            <input asp-for="BookingDate" class="form-control" type="date"
+                                   min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                                   id="bookingDate" onchange="updateEstimate()" />
+                            <span asp-validation-for="BookingDate" class="text-danger small mt-1 d-block"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="StartTime" class="form-label">Start Time</label>
+                            <input asp-for="StartTime" class="form-control" type="time"
+                                   id="startTime" onchange="updateEstimate()" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="EndTime" class="form-label">End Time</label>
+                            <input asp-for="EndTime" class="form-control" type="time"
+                                   id="endTime" onchange="updateEstimate()" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Equipment Card -->
+                <div class="booking-card mb-4">
+                    <h5 style="font-weight:800;margin-bottom:20px;font-size:1rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);">
+                        <i class="bi bi-headphones me-2" style="color:var(--primary);"></i> Add-on Equipment
+                        <span style="font-size:0.75rem;font-weight:500;color:var(--text-muted);margin-left:8px;">Set 0 to skip</span>
+                    </h5>
+                    <table class="equip-table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th style="text-align:right;width:140px;">Rate / hr</th>
+                                <th style="text-align:center;width:90px;">Qty</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.EquipmentSelections.Count; i++)
+                            {
+                                <tr>
+                                    <td>
+                                        <input type="hidden" asp-for="@Model.EquipmentSelections[i].EquipmentId" />
+                                        <input type="hidden" asp-for="@Model.EquipmentSelections[i].Name" />
+                                        <input type="hidden" asp-for="@Model.EquipmentSelections[i].HourlyRate" />
+                                        <span class="fw-semibold">@Model.EquipmentSelections[i].Name</span>
+                                    </td>
+                                    <td style="text-align:right;color:var(--text-muted);font-size:0.85rem;">
+                                        ₱@Model.EquipmentSelections[i].HourlyRate.ToString("N2")/hr
+                                    </td>
+                                    <td style="text-align:center;">
+                                        <input asp-for="@Model.EquipmentSelections[i].Quantity"
+                                               class="qty-input form-control"
+                                               type="number" min="0" value="0"
+                                               onchange="updateEstimate()" />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="btn-book">
+                    <i class="bi bi-check-circle-fill"></i>
+                    CONFIRM MY BOOKING
+                </button>
+            </form>
+        </div>
+
+        <!-- RIGHT: Cost Estimator -->
+        <div class="col-lg-4">
+            <div class="estimator-panel position-relative">
+                <h5 style="font-weight:800;margin-bottom:24px;font-size:1rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);">
+                    <i class="bi bi-calculator me-2" style="color:var(--primary);"></i> Cost Estimator
+                </h5>
+
+                <div style="background:rgba(124,77,255,0.12);border-radius:12px;padding:14px 18px;margin-bottom:20px;text-align:center;">
+                    <div style="font-size:0.75rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:1px;">Duration</div>
+                    <div style="font-size:1.8rem;font-weight:900;color:white;margin-top:4px;" id="estDuration">0 hrs</div>
+                </div>
+
+                <div class="section-divider"><hr/><span>Breakdown</span><hr/></div>
+
+                <div class="estimator-row">
+                    <span class="estimator-label">Room Rate</span>
+                    <span class="estimator-value" id="estRoom">₱0.00</span>
+                </div>
+                <div class="estimator-row">
+                    <span class="estimator-label">Equipment</span>
+                    <span class="estimator-value" id="estEquip">₱0.00</span>
+                </div>
+
+                <hr style="border-color:var(--border);margin:16px 0;" />
+
+                <div class="estimator-row" style="margin-top:4px;">
+                    <span style="font-weight:800;font-size:1rem;">TOTAL</span>
+                    <span class="estimator-total" id="estTotal">₱0</span>
+                </div>
+
+                <div id="availabilityBadge" style="margin-top:20px;border-radius:10px;padding:12px 16px;font-size:0.85rem;font-weight:700;display:none;"></div>
+
+                <p style="color:var(--text-muted);font-size:0.75rem;margin-top:24px;font-style:italic;">
+                    Estimated based on your selections. Final rate depends on actual session duration.
+                </p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+<script>
+// Room rate data passed from Razor
+const roomRates = {
+    @foreach (var room in Model.AvailableRooms)
+    {
+        @Html.Raw($"{room.RoomId}: {room.HourlyRate},")
+    }
+};
+
+const equipRates = {
+    @foreach (var eq in Model.EquipmentSelections)
+    {
+        @Html.Raw($"{eq.EquipmentId}: {eq.HourlyRate},")
+    }
+};
+
+function formatPHP(amount) {
+    return '₱' + amount.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function updateEstimate() {
+    const roomId  = parseInt(document.getElementById('roomSelect')?.value) || 0;
+    const start   = document.getElementById('startTime')?.value;
+    const end     = document.getElementById('endTime')?.value;
+
+    let hours = 0;
+    if (start && end) {
+        const [sh, sm] = start.split(':').map(Number);
+        const [eh, em] = end.split(':').map(Number);
+        hours = Math.max(0, (eh * 60 + em - sh * 60 - sm) / 60);
+    }
+
+    document.getElementById('estDuration').textContent = hours.toFixed(1) + ' hrs';
+
+    const roomCost  = (roomRates[roomId] || 0) * hours;
+
+    let equipCost = 0;
+    const qtyInputs = document.querySelectorAll('input[type="number"]');
+    qtyInputs.forEach(input => {
+        const name = input.name;
+        const match = name.match(/\[(\d+)\]\.Quantity/);
+        if (match) {
+            const idx = parseInt(match[1]);
+            const qty = parseInt(input.value) || 0;
+            const eqId = parseInt(document.querySelector(`input[name="EquipmentSelections[${idx}].EquipmentId"]`)?.value) || 0;
+            equipCost += (equipRates[eqId] || 0) * hours * qty;
+        }
+    });
+
+    document.getElementById('estRoom').textContent  = formatPHP(roomCost);
+    document.getElementById('estEquip').textContent = formatPHP(equipCost);
+    document.getElementById('estTotal').textContent = '₱' + Math.round(roomCost + equipCost).toLocaleString('en-PH');
+
+    const badge = document.getElementById('availabilityBadge');
+    if (roomId && hours > 0) {
+        badge.style.display = 'block';
+        badge.style.background = 'rgba(0,230,118,0.1)';
+        badge.style.border    = '1px solid rgba(0,230,118,0.3)';
+        badge.style.color     = '#00E676';
+        badge.textContent     = '✓ Room selected — proceed to confirm';
+    } else {
+        badge.style.display = 'none';
+    }
+}
+
+// Run on page load to restore any values
+document.addEventListener('DOMContentLoaded', updateEstimate);
+</script>
+}

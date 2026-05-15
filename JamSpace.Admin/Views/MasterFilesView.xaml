@@ -1,0 +1,125 @@
+<UserControl x:Class="JamSpace.Admin.Views.MasterFilesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:viewmodels="clr-namespace:JamSpace.Admin.ViewModels"
+             xmlns:models="clr-namespace:JamSpace.Shared.Models;assembly=JamSpace.Shared"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=viewmodels:MasterFilesViewModel}">
+
+    <!-- Fix for System types missing in XAML: Enums must be referenced correctly, but WPF natively binds enums well. 
+         We will use simple text boxes and binding for simplicity, omitting complex enum comboboxes. -->
+
+    <Grid>
+        <TabControl Style="{StaticResource MaterialDesignFilledTabControl}" Margin="0,0,0,20">
+            <!-- ROOMS TAB -->
+            <TabItem Header="ROOMS">
+                <Grid Margin="20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="350" />
+                    </Grid.ColumnDefinitions>
+
+                    <materialDesign:Card Grid.Column="0" Margin="0,0,20,0" Padding="10">
+                        <DataGrid ItemsSource="{Binding Rooms}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                                  materialDesign:DataGridAssist.CellPadding="13 8 8 8"
+                                  materialDesign:DataGridAssist.ColumnHeaderPadding="8">
+                            <DataGrid.InputBindings>
+                                <MouseBinding Gesture="LeftDoubleClick" 
+                                              Command="{Binding SelectRoomCommand}" 
+                                              CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=DataGrid}, Path=SelectedItem}" />
+                            </DataGrid.InputBindings>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{Binding RoomId}" Width="50" />
+                                <DataGridTextColumn Header="Name" Binding="{Binding RoomName}" Width="*" />
+                                <DataGridTextColumn Header="Hourly Rate" Binding="{Binding HourlyRate, StringFormat={}{0:₱#,0.00}}" Width="100" />
+                                <!-- Delete Button with Confirmation -->
+                                <DataGridTemplateColumn Width="70">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource MaterialDesignIconForegroundButton}"
+                                                    ToolTip="Delete Room"
+                                                    Command="{Binding DataContext.DeleteRoomCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding RoomId}">
+                                                <materialDesign:PackIcon Kind="TrashCanOutline" Foreground="#EF5350" />
+                                            </Button>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </materialDesign:Card>
+
+                    <materialDesign:Card Grid.Column="1" Padding="20">
+                        <StackPanel>
+                            <TextBlock Text="Edit Room" FontSize="20" FontWeight="Bold" Margin="0,0,0,20" />
+                            <TextBox materialDesign:HintAssist.Hint="Room Name" Text="{Binding EditingRoom.RoomName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MaterialDesignOutlinedTextBox}" Margin="0,0,0,15" />
+                            <TextBox materialDesign:HintAssist.Hint="Hourly Rate" Text="{Binding EditingRoom.HourlyRate, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MaterialDesignOutlinedTextBox}" Margin="0,0,0,20" />
+                            
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="CLEAR" Command="{Binding ClearRoomFormCommand}" Style="{StaticResource MaterialDesignFlatButton}" Margin="0,0,10,0" />
+                                <Button Content="SAVE" Command="{Binding SaveRoomCommand}" Style="{StaticResource MaterialDesignRaisedButton}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </materialDesign:Card>
+                </Grid>
+            </TabItem>
+
+            <!-- EQUIPMENT TAB -->
+            <TabItem Header="EQUIPMENT INVENTORY">
+                <Grid Margin="20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="350" />
+                    </Grid.ColumnDefinitions>
+
+                    <materialDesign:Card Grid.Column="0" Margin="0,0,20,0" Padding="10">
+                        <DataGrid ItemsSource="{Binding Equipment}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                                  materialDesign:DataGridAssist.CellPadding="13 8 8 8"
+                                  materialDesign:DataGridAssist.ColumnHeaderPadding="8">
+                            <DataGrid.InputBindings>
+                                <MouseBinding Gesture="LeftDoubleClick" 
+                                              Command="{Binding SelectEquipmentCommand}" 
+                                              CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=DataGrid}, Path=SelectedItem}" />
+                            </DataGrid.InputBindings>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{Binding EquipmentId}" Width="50" />
+                                <DataGridTextColumn Header="Item Name" Binding="{Binding EquipmentName}" Width="*" />
+                                <DataGridTextColumn Header="Total Qty" Binding="{Binding TotalQuantity}" Width="80" />
+                                <DataGridTextColumn Header="Hourly Rate" Binding="{Binding HourlyRate, StringFormat={}{0:₱#,0.00}}" Width="100" />
+                                <DataGridTemplateColumn Width="70">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource MaterialDesignIconForegroundButton}"
+                                                    ToolTip="Delete Equipment"
+                                                    Command="{Binding DataContext.DeleteEquipmentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding EquipmentId}">
+                                                <materialDesign:PackIcon Kind="TrashCanOutline" Foreground="#EF5350" />
+                                            </Button>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </materialDesign:Card>
+
+                    <materialDesign:Card Grid.Column="1" Padding="20">
+                        <StackPanel>
+                            <TextBlock Text="Edit Equipment" FontSize="20" FontWeight="Bold" Margin="0,0,0,20" />
+                            <TextBox materialDesign:HintAssist.Hint="Equipment Name" Text="{Binding EditingEquipment.EquipmentName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MaterialDesignOutlinedTextBox}" Margin="0,0,0,15" />
+                            <TextBox materialDesign:HintAssist.Hint="Total Quantity" Text="{Binding EditingEquipment.TotalQuantity, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MaterialDesignOutlinedTextBox}" Margin="0,0,0,15" />
+                            <TextBox materialDesign:HintAssist.Hint="Hourly Rate" Text="{Binding EditingEquipment.HourlyRate, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MaterialDesignOutlinedTextBox}" Margin="0,0,0,20" />
+                            
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="CLEAR" Command="{Binding ClearEquipmentFormCommand}" Style="{StaticResource MaterialDesignFlatButton}" Margin="0,0,10,0" />
+                                <Button Content="SAVE" Command="{Binding SaveEquipmentCommand}" Style="{StaticResource MaterialDesignRaisedButton}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </materialDesign:Card>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>
